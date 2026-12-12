@@ -91,6 +91,42 @@ worden met mode `0600` weggeschreven. Er is geen wereldleesbare share.
    curl -s localhost:8080/healthz    # {"status":"ok","database":"ok"}
    ```
 
+## Inloggen via Authentik
+
+De api is zelf de OIDC-client (Authorization Code met PKCE). nginx hoeft niets
+te weten: alles loopt via `/api/auth/*`.
+
+In Authentik:
+
+1. **Applications → Providers → Create → OAuth2/OpenID Provider**
+   - Client type: **Confidential**
+   - Redirect URI (strict): `https://vakantie.lan.stamx.nl/api/auth/callback`
+   - Scopes: `openid`, `profile`, `email` (de standaard-mappings; `profile`
+     geeft bij Authentik ook de claim `groups` mee)
+   - Signing key: een certificaat kiezen (RS256)
+2. **Applications → Create**, met slug `depart` en deze provider. Wie erin
+   mag regel je met een policy/group binding op de applicatie, of met
+   `OIDC_ALLOWED_GROUPS` in de api — of allebei.
+3. Client-id en -secret overnemen.
+
+In `depart-config` (ConfigMap):
+
+```yaml
+OIDC_ISSUER: https://<authentik>/application/o/depart/
+OIDC_CLIENT_ID: <client-id>
+PUBLIC_URL: https://vakantie.lan.stamx.nl
+OIDC_ALLOWED_GROUPS: ""   # optioneel, bijv. "gezin"
+```
+
+In `depart-secrets` (SealedSecret) erbij: `OIDC_CLIENT_SECRET`. Zet
+`API_TOKEN` voor `depart-web` leeg: die token hoort met OIDC niet meer in de
+browser. Op de api mag hij blijven staan voor scripts en `curl`.
+
+De `depart-api`-pod moet Authentik kunnen bereiken op het adres van de issuer
+(discovery, tokens en sleutels). Is Authentik even weg, dan start de api
+gewoon; inloggen meldt dan dat de inlogdienst onbereikbaar is. Uitloggen in de
+app logt ook uit bij Authentik (end-session).
+
 ## Secrets
 
 `depart-secrets` bevat `DATABASE_URL` en `API_TOKEN`, `depart-db-credentials`

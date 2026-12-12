@@ -96,7 +96,14 @@ De api leest alles uit de omgeving; niets is hardcoded.
 | `DATABASE_URL`         | ja        | Verbinding met Postgres. Wordt nooit gelogd.                    |
 | `DOCUMENTS_PATH`       | ja        | Map op het gemounte volume waar de bestanden staan              |
 | `PORT`                 | nee       | Standaard 8080                                                  |
-| `API_TOKEN`            | nee       | Bearer-token op `/api/*`. Leeg = open api.                      |
+| `API_TOKEN`            | nee       | Bearer-token op `/api/*`, ook naast OIDC (voor scripts). Leeg = uit. |
+| `OIDC_ISSUER`          | nee       | Zet inloggen via OIDC aan, bijv. `https://<authentik>/application/o/depart/` |
+| `OIDC_CLIENT_ID`       | met OIDC  | Client-id van de provider in Authentik                          |
+| `OIDC_CLIENT_SECRET`   | met OIDC  | Client-secret (confidential client)                             |
+| `PUBLIC_URL`           | met OIDC  | Adres van de app in de browser, bijv. `https://vakantie.lan.stamx.nl` |
+| `OIDC_ALLOWED_GROUPS`  | nee       | Komma-gescheiden groepen die erin mogen (claim `groups`). Leeg = iedereen die de provider toelaat |
+| `OIDC_SCOPES`          | nee       | Standaard `openid profile email`                                |
+| `SESSION_HOURS`        | nee       | Hoe lang een sessie geldig is (standaard 336 = 14 dagen)        |
 | `LOG_LEVEL`            | nee       | `debug`, `info` (standaard), `warn` of `error`                   |
 | `EXTERN_ENABLED`       | nee       | `false` schakelt weer en route uit; de app blijft werken        |
 | `GEOCODING_URL`        | nee       | Open-Meteo geocoding; overschrijf voor een eigen instantie      |
@@ -166,8 +173,16 @@ voor stap in [`ansible/README.md`](ansible/README.md).
 Er staan paspoortscans in deze app. Daarom:
 
 - **Niet publiek.** `depart-web` hangt aan de `private` gateway op
-  `vakantie.lan.stamx.nl` en is alleen binnen het eigen netwerk bereikbaar. De api
-  heeft daarbovenop een optionele bearer-token.
+  `vakantie.lan.stamx.nl` en is alleen binnen het eigen netwerk bereikbaar.
+- **Inloggen via Authentik (OIDC).** Staat `OIDC_ISSUER` aan, dan moet je
+  ingelogd zijn voor alles onder `/api` (behalve `/api/auth/*`). De api doet de
+  Authorization Code-flow met PKCE zelf; de tokens van Authentik komen nooit in
+  de browser. De browser krijgt alleen een httpOnly-cookie (`SameSite=Lax`,
+  `Secure` bij https) met een willekeurige sleutel; in de tabel `sessie` staat
+  daarvan alleen de sha256. Wijzigende aanvragen met een andere `Origin` dan
+  `PUBLIC_URL` worden geweigerd. De optionele bearer-token (`API_TOKEN`) blijft
+  daarnaast werken voor scripts. Instellen: zie
+  [`deploy/README.md`](deploy/README.md#inloggen-via-authentik).
 - **Documenten gaan altijd via de api**, op `/api/documents/:id/bestand`. Er is
   geen statisch bestand met een raadbare URL. De response krijgt
   `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store` en

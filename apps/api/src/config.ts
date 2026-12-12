@@ -12,6 +12,33 @@ function required(name: string): string {
   return value;
 }
 
+function oidcConfig() {
+  const issuer = process.env.OIDC_ISSUER?.trim() ?? "";
+  if (!issuer) return null;
+  const publicUrl = required("PUBLIC_URL").replace(/\/+$/, "");
+  return {
+    /** Bij Authentik: https://<authentik>/application/o/<slug>/ */
+    issuer,
+    clientId: required("OIDC_CLIENT_ID"),
+    clientSecret: required("OIDC_CLIENT_SECRET"),
+    /** Waar de app voor de browser op staat, bijvoorbeeld https://vakantie.lan.stamx.nl */
+    publicUrl,
+    redirectUri: `${publicUrl}/api/auth/callback`,
+    scope: process.env.OIDC_SCOPES?.trim() || "openid profile email",
+    /**
+     * Optioneel: alleen leden van een van deze groepen (komma-gescheiden)
+     * komen erin. Authentik geeft de groepen mee in de claim "groups". Je kunt
+     * dit ook in Authentik zelf regelen met een policy binding op de app.
+     */
+    allowedGroups: (process.env.OIDC_ALLOWED_GROUPS ?? "")
+      .split(",")
+      .map((groep) => groep.trim())
+      .filter((groep) => groep !== ""),
+    /** Hoe lang je ingelogd blijft. */
+    sessionHours: Number(process.env.SESSION_HOURS ?? 24 * 14),
+  };
+}
+
 export const config = {
   databaseUrl: required("DATABASE_URL"),
   documentsPath: required("DOCUMENTS_PATH"),
@@ -22,6 +49,13 @@ export const config = {
   apiToken: process.env.API_TOKEN ?? "",
 
   logLevel: process.env.LOG_LEVEL ?? "info",
+
+  /**
+   * Inloggen via OIDC, bijvoorbeeld met Authentik. Staat aan zodra
+   * OIDC_ISSUER gezet is; dan zijn client-id, client-secret en PUBLIC_URL ook
+   * verplicht. Leeg = geen inlog (alleen de optionele API_TOKEN).
+   */
+  oidc: oidcConfig(),
 
   /**
    * Externe diensten voor weer en route. Alle drie werken zonder sleutel.

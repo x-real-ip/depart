@@ -10,7 +10,7 @@ import {
   Melding,
   Veld,
 } from "../components/ui.tsx";
-import { api, type TripMetReizigers } from "../lib/api.ts";
+import { api, type AuthStatus, type TripMetReizigers } from "../lib/api.ts";
 import { BEKENDE_LANDEN } from "../lib/format.ts";
 
 /** Hoe lang na de laatste toets/keuze er pas bewaard wordt. */
@@ -292,6 +292,8 @@ export function Instellingen({
         </Knop>
       </Kaart>
 
+      <Account />
+
       {vraagVerwijderen ? (
         <Bevestiging
           vraag={`De reis "${trip.naam}" verwijderen?`}
@@ -311,5 +313,34 @@ export function Instellingen({
         </Knop>
       )}
     </div>
+  );
+}
+
+/**
+ * Wie er ingelogd is, met een knop om uit te loggen. Alleen zichtbaar als
+ * inloggen via OIDC aanstaat. Uitloggen is een echte POST (een formulier), geen
+ * link: een link kan een andere pagina je ongemerkt laten volgen.
+ */
+function Account() {
+  const [status, setStatus] = useState<AuthStatus | null>(null);
+
+  useEffect(() => {
+    api.auth.status().then(setStatus, () => setStatus(null));
+  }, []);
+
+  if (status === null || !status.oidc || status.gebruiker === null) return null;
+  const { naam, email } = status.gebruiker;
+
+  return (
+    <Kaart>
+      <KaartKop>Account</KaartKop>
+      <form method="post" action="/api/auth/logout" className="flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-sm text-ink">
+          Ingelogd als <span className="font-semibold">{naam ?? email ?? "onbekend"}</span>
+          {naam !== null && email !== null && <span className="text-slate"> · {email}</span>}
+        </p>
+        <Knop type="submit">Uitloggen</Knop>
+      </form>
+    </Kaart>
   );
 }
