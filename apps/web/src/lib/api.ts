@@ -5,8 +5,13 @@
  * nginx (productie) of de Vite-proxy (lokaal) stuurt /api door naar de api.
  * Er staat dus nergens een hostnaam in de code.
  *
- * De optionele bearer-token komt uit window.__ENV__ (env.js), dat bij het
- * opstarten van de container uit API_TOKEN gerenderd wordt.
+ * Inloggen gaat via OIDC (Authentik) als dat op de api aanstaat: de api zet
+ * dan een httpOnly-sessiecookie, die de browser vanzelf meestuurt. Zegt de api
+ * dat je niet (meer) ingelogd bent, dan gaat de app naar /api/auth/login.
+ *
+ * Daarnaast kan er nog een bearer-token uit window.__ENV__ (env.js) komen, dat
+ * bij het opstarten van de container uit API_TOKEN gerenderd wordt. Met OIDC
+ * aan laat je die in de frontend leeg.
  */
 
 declare global {
@@ -49,12 +54,30 @@ async function verwerk(response: Response): Promise<unknown> {
     }
   }
 
+  if (response.status === 401 && (body as { login?: boolean } | null)?.login === true) {
+    naarInloggen();
+    // De pagina gaat weg; laat de aanroeper niet eerst nog een fout tonen.
+    return new Promise(() => {});
+  }
+
   if (!response.ok) {
     const melding =
       (body as { error?: string } | null)?.error ?? "Er ging iets mis bij het opslaan";
     throw new ApiError(melding, response.status);
   }
   return body;
+}
+
+/** Naar de inlogpagina, en daarna terug naar waar je was. */
+export function naarInloggen(): void {
+  const terug = window.location.pathname + window.location.search + window.location.hash;
+  window.location.assign(`/api/auth/login?terug=${encodeURIComponent(terug)}`);
+}
+
+export interface AuthStatus {
+  oidc: boolean;
+  ingelogd: boolean;
+  gebruiker: { sub: string; naam: string | null; email: string | null } | null;
 }
 
 async function verzoek(methode: string, pad: string, body?: unknown): Promise<unknown> {
@@ -403,6 +426,11 @@ export interface NieuweTrip {
 // --- Reizen ---------------------------------------------------------------
 
 export const api = {
+  auth: {
+    /** Of inloggen aanstaat en wie er ingelogd is. */
+    status: () => verzoek("GET", "/api/auth/me") as Promise<AuthStatus>,
+  },
+
   trips: {
     lijst: () => verzoek("GET", "/api/trips") as Promise<Trip[]>,
     haal: (id: string) => verzoek("GET", `/api/trips/${id}`) as Promise<TripMetReizigers>,
@@ -465,6 +493,9 @@ export const api = {
      */
     async bestandBlobUrl(id: string): Promise<string> {
       const response = await fetch(`/api/documents/${id}/bestand`, { headers: headers() });
+      if (response.status === 401) {
+        await verwerk(response);
+      }
       if (!response.ok) {
         throw new ApiError("Dit bestand is niet op te halen", response.status);
       }

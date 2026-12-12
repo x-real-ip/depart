@@ -1,5 +1,7 @@
+import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
 import Fastify from "fastify";
+import { authRoutes, toegangHook } from "./auth.js";
 import { MAX_UPLOAD_BYTES, config } from "./config.js";
 import { pool, waitForDatabase } from "./db.js";
 import { adresRoutes } from "./routes/adressen.js";
@@ -42,6 +44,8 @@ const app = Fastify({
   trustProxy: true,
 });
 
+await app.register(cookie);
+
 await app.register(multipart, {
   limits: {
     fileSize: MAX_UPLOAD_BYTES,
@@ -67,17 +71,11 @@ app.get("/healthz", async (_request, reply) => {
 });
 
 /**
- * Optionele bearer-token op alles onder /api, hetzelfde patroon als
- * open-family-finance. De echte afscherming zit in het netwerk (de app hangt
- * achter de private gateway); dit is een tweede slot.
+ * Toegang tot alles onder /api: een sessie via OIDC (Authentik) als
+ * OIDC_ISSUER gezet is, en daarnaast altijd de optionele bearer-token. De
+ * eerste afscherming blijft het netwerk (de private gateway). Zie auth.ts.
  */
-app.addHook("onRequest", async (request, reply) => {
-  if (!config.apiToken) return;
-  if (!request.url.startsWith("/api/")) return;
-  if (request.headers.authorization === `Bearer ${config.apiToken}`) return;
-  reply.code(401);
-  return reply.send({ error: "Geen toegang" });
-});
+app.addHook("onRequest", toegangHook);
 
 // De fout- en niet-gevonden-handlers moeten vóór het registreren van de routes
 // worden gezet. Een child-context van register neemt de handlers over die op dat
@@ -118,6 +116,7 @@ app.setErrorHandler(async (error, request, reply) => {
 
 await app.register(
   async (api) => {
+    await api.register(authRoutes);
     await api.register(tripRoutes);
     await api.register(packListRoutes);
     await api.register(packItemRoutes);
@@ -139,7 +138,7 @@ async function start(): Promise<void> {
   await waitForDatabase();
   await app.listen({ port: config.port, host: config.host });
   app.log.info(
-    { poort: config.port, documenten: config.documentsPath },
+    { poort: config.port, documenten: config.documentsPath, oidc: config.oidc !== null },
     "Depart-api gestart",
   );
 }
