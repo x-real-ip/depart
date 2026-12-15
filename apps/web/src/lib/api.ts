@@ -666,6 +666,9 @@ export const api = {
       velden: { url?: string; naam?: string | null; notitie?: string | null; favoriet?: boolean },
     ) => verzoek("PATCH", `/api/ideeen/${id}`, velden) as Promise<Idee>,
     verwijder: (id: string) => verzoek("DELETE", `/api/ideeen/${id}`) as Promise<null>,
+    /** De titel van de pagina achter een link, als voorstel voor de naam. */
+    titel: (url: string) =>
+      verzoek("GET", `/api/ideeen/titel?url=${encodeURIComponent(url)}`) as Promise<{ titel: string | null }>,
   },
 
   /** Gerechten voor op de camping: een naam en de ingrediënten die erin gaan. */
