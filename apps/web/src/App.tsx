@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Laden, Melding } from "./components/ui.tsx";
 import { APP_TITLE, api, type Trip, type TripMetReizigers } from "./lib/api.ts";
 import { Heenreis } from "./schermen/Heenreis.tsx";
+import { Ideeen } from "./schermen/Ideeen.tsx";
 import { Instellingen } from "./schermen/Instellingen.tsx";
 import { Overzicht } from "./schermen/Overzicht.tsx";
 import { ReisAanmaken } from "./schermen/ReisAanmaken.tsx";
@@ -30,6 +31,8 @@ export function App() {
   // actief is; verandert niet vanuit de subtabs zelf, alleen via gaNaar.
   const [voorbereidingSubtab, setVoorbereidingSubtab] = useState<VoorbereidingSubtab>("documenten");
   const [maaktNieuweReis, setMaaktNieuweReis] = useState(false);
+  // Vakantie-ideeën staan los van een reis, dus ook buiten de tabbladen.
+  const [toontIdeeen, setToontIdeeen] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
 
   /** Naar een tab, en eventueel meteen naar een subtab van Voorbereiding. */
@@ -102,10 +105,39 @@ export function App() {
     );
   }
 
+  if (toontIdeeen) {
+    return (
+      <Schil>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h1 className="font-display text-2xl font-extrabold text-ink">Vakantie-ideeën</h1>
+          <button
+            type="button"
+            onClick={() => setToontIdeeen(false)}
+            className="shrink-0 rounded-xl border border-slate/25 bg-white px-3 py-2 text-sm font-semibold text-ink hover:border-slate/50"
+          >
+            {reizen.length === 0 ? "← Nieuwe reis" : "← Terug naar je reis"}
+          </button>
+        </div>
+        <Ideeen />
+      </Schil>
+    );
+  }
+
   // Lege app of expliciet een nieuwe reis: alleen het aanmaakscherm.
   if (reizen.length === 0 || maaktNieuweReis) {
     return (
       <Schil>
+        {reizen.length === 0 && (
+          <div className="mb-3 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setToontIdeeen(true)}
+              className="rounded-xl border border-slate/25 bg-white px-3 py-2 text-sm font-semibold text-ink hover:border-slate/50"
+            >
+              Vakantie-ideeën
+            </button>
+          </div>
+        )}
         <ReisAanmaken
           onKlaar={(trip) => {
             setMaaktNieuweReis(false);
@@ -144,6 +176,14 @@ export function App() {
             ))}
           </select>
         </label>
+        <button
+          type="button"
+          onClick={() => setToontIdeeen(true)}
+          title="Vakantie-ideeën: links naar plekken waar je misschien heen wilt"
+          className="shrink-0 rounded-xl border border-slate/25 bg-white px-3 py-2 text-sm font-semibold text-ink hover:border-slate/50"
+        >
+          Ideeën
+        </button>
         <button
           type="button"
           onClick={() => setMaaktNieuweReis(true)}

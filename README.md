@@ -18,6 +18,12 @@ onderweg nodig hebt.
 
 Meerdere reizen kunnen naast elkaar bestaan; bovenin wissel je ertussen.
 
+Los van de reizen staan de **vakantie-ideeën** (knop *Ideeën* bovenin, ook
+zonder reis bereikbaar): een verlanglijst van links naar plekken waar je
+misschien heen wilt — een camping, een vakantiehuis, een artikel — met een
+eigen naam, een notitie en een ster voor favorieten. De app bewaart en opent
+de links alleen; de api haalt die pagina's nooit zelf op.
+
 ## Actuele reisinformatie
 
 Drie dingen komen van buiten, van diensten die geen sleutel nodig hebben:
@@ -145,6 +151,11 @@ adres-autocomplete, of **lazy**, doordat de api de stad zelf opzoekt zodra het
 weer of de route nodig is. Beide leveren dezelfde kolommen op; het verschil zit
 in de `*Geverifieerd`-vlag die de api teruggeeft, puur informatief voor de
 interface.
+
+`vakantie_idee` is de uitzondering op "alles hangt aan `trip`": een idee hoort
+bij geen enkele reis en blijft bestaan als je een reis verwijdert. Alleen
+`http`- en `https`-links worden bewaard (ook in de database afgedwongen), want
+de app zet ze als klikbare link op het scherm.
 
 De **status van een document** staat niet in de database maar wordt berekend:
 

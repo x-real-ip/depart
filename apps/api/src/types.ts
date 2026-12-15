@@ -110,6 +110,16 @@ export interface ContactRow {
   telefoonnummer: string;
 }
 
+/** Een vakantie-idee: een link naar een plek waar je misschien heen wilt, los van een reis. */
+export interface IdeeRow {
+  id: string;
+  url: string;
+  naam: string | null;
+  notitie: string | null;
+  favoriet: boolean;
+  created_at: Date;
+}
+
 /** Een gerecht voor op de camping — een naam en, via recipe_ingredient, ingrediënten. */
 export interface RecipeRow {
   id: string;
@@ -231,6 +241,17 @@ export function toContact(row: ContactRow) {
     tripId: row.trip_id,
     label: row.label,
     telefoonnummer: row.telefoonnummer,
+  };
+}
+
+export function toIdee(row: IdeeRow) {
+  return {
+    id: row.id,
+    url: row.url,
+    naam: row.naam,
+    notitie: row.notitie,
+    favoriet: row.favoriet,
+    toegevoegd: row.created_at.toISOString(),
   };
 }
 
