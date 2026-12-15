@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import { query, queryOne } from "../db.js";
+import { haalPaginaTitel } from "../paginaTitel.js";
 import { toIdee, type IdeeRow } from "../types.js";
 import { Fields, NotFoundError, ValidationError, pathUuid } from "../validate.js";
 
@@ -8,10 +9,12 @@ const IDEE_KOLOMMEN = `id, url, naam, notitie, favoriet, created_at`;
 /**
  * Een link moet een gewoon webadres zijn: http of https. Geen javascript:,
  * data: of file:, want de app zet hem als klikbare link op het scherm.
- * De api haalt de pagina zelf nooit op; de link wordt alleen bewaard.
  */
 function leesUrl(fields: Fields): string {
-  const waarde = fields.text("url", { max: 2000 });
+  return normaliseerUrl(fields.text("url", { max: 2000 }));
+}
+
+function normaliseerUrl(waarde: string): string {
   let url: URL;
   try {
     // Zonder schema (bijv. "www.camping.nl/plek") gaan we uit van https.
@@ -35,6 +38,19 @@ export const ideeRoutes: FastifyPluginAsync = async (app) => {
       `SELECT ${IDEE_KOLOMMEN} FROM vakantie_idee ORDER BY favoriet DESC, created_at DESC`,
     );
     return result.rows.map(toIdee);
+  });
+
+  /**
+   * De titel van de pagina achter een link, als voorstel voor de naam. Het
+   * scherm vraagt dit zodra er een link is geplakt; null als er geen titel te
+   * vinden is (of de site niet wil).
+   */
+  app.get("/ideeen/titel", async (request) => {
+    const { url } = request.query as { url?: string };
+    if (typeof url !== "string" || url.trim() === "" || url.length > 2000) {
+      throw new ValidationError("Geef een link mee");
+    }
+    return { titel: await haalPaginaTitel(normaliseerUrl(url.trim())) };
   });
 
   app.post("/ideeen", async (request, reply) => {

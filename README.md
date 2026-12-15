@@ -21,8 +21,12 @@ Meerdere reizen kunnen naast elkaar bestaan; bovenin wissel je ertussen.
 Los van de reizen staan de **vakantie-ideeën** (knop *Ideeën* bovenin, ook
 zonder reis bereikbaar): een verlanglijst van links naar plekken waar je
 misschien heen wilt — een camping, een vakantiehuis, een artikel — met een
-eigen naam, een notitie en een ster voor favorieten. De app bewaart en opent
-de links alleen; de api haalt die pagina's nooit zelf op.
+eigen naam, een notitie en een ster voor favorieten. Plak je een link, dan
+haalt de api de titel van die pagina op (og:title, anders `<title>`) en toont
+die onder het naamveld; met *Overnemen* wordt dat de naam. De api leest daarvoor
+alleen de kop van de pagina, volgt hoogstens vijf omleidingen en weigert interne
+adressen (localhost, 10.x, 192.168.x en dergelijke), zodat een link niet in het
+eigen netwerk kan rondkijken. Met `EXTERN_ENABLED=false` staat ook dit uit.
 
 ## Actuele reisinformatie
 

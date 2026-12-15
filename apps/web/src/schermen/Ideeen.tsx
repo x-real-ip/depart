@@ -19,11 +19,85 @@ function domein(url: string): string {
   }
 }
 
+/** Ziet dit eruit als een link waar een pagina achter kan zitten? */
+function lijktOpLink(waarde: string): boolean {
+  if (waarde === "" || /\s/.test(waarde)) return false;
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(waarde) ? waarde : `https://${waarde}`);
+    return (url.protocol === "http:" || url.protocol === "https:") && /\.[a-z]{2,}$/i.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Haalt de titel van de pagina op zodra er een link staat — kort na het
+ * plakken of typen. Geeft de titel alleen voor de link die er nu staat.
+ */
+function usePaginaTitel(link: string): { titel: string | null; bezig: boolean; gezocht: boolean } {
+  const schoon = link.trim();
+  const [uitkomst, setUitkomst] = useState<{ link: string; titel: string | null } | null>(null);
+
+  useEffect(() => {
+    if (!lijktOpLink(schoon)) return;
+    let actueel = true;
+    const wacht = setTimeout(() => {
+      api.ideeen
+        .titel(schoon)
+        .then((antwoord) => actueel && setUitkomst({ link: schoon, titel: antwoord.titel }))
+        .catch(() => actueel && setUitkomst({ link: schoon, titel: null }));
+    }, 350);
+    return () => {
+      actueel = false;
+      clearTimeout(wacht);
+    };
+  }, [schoon]);
+
+  const geldig = lijktOpLink(schoon);
+  const voorDezeLink = uitkomst !== null && uitkomst.link === schoon;
+  return {
+    titel: voorDezeLink ? uitkomst.titel : null,
+    bezig: geldig && !voorDezeLink,
+    gezocht: geldig && voorDezeLink,
+  };
+}
+
+/**
+ * Onder het naamveld: de titel van de pagina, met één klik over te nemen.
+ * Verdwijnt zodra de naam al gelijk is aan de titel.
+ */
+function TitelVoorstel({ link, naam, onNeem }: { link: string; naam: string; onNeem: (titel: string) => void }) {
+  const { titel, bezig, gezocht } = usePaginaTitel(link);
+  if (bezig) {
+    return <p className="text-xs text-slate">Titel van de pagina ophalen…</p>;
+  }
+  if (!gezocht) return null;
+  if (titel === null) {
+    return <p className="text-xs text-slate">Geen titel gevonden op deze pagina.</p>;
+  }
+  if (titel === naam.trim()) return null;
+  return (
+    <div className="flex items-center gap-2 rounded-xl bg-canvas px-3 py-2">
+      <div className="min-w-0 flex-1">
+        <p className="label-mono text-slate">Titel van de pagina</p>
+        <p className="break-words text-sm text-ink">{titel}</p>
+      </div>
+      <button
+        type="button"
+        onClick={() => onNeem(titel)}
+        className="shrink-0 rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy-deep"
+      >
+        Overnemen
+      </button>
+    </div>
+  );
+}
+
 /**
  * Vakantie-ideeën: een verlanglijst van links naar plekken waar je misschien
  * heen wilt — een camping, een vakantiehuis, een artikel. Los van een reis,
- * dus ook bruikbaar voordat er een reis is. De app opent de links alleen; de
- * api haalt de pagina's nooit zelf op.
+ * dus ook bruikbaar voordat er een reis is. Bij een nieuwe link haalt de api
+ * alleen de titel van de pagina op, als voorstel voor de naam.
  */
 export function Ideeen() {
   const [ideeen, setIdeeen] = useState<Idee[] | null>(null);
@@ -116,6 +190,7 @@ export function Ideeen() {
               onChange={(event) => setNaam(event.target.value)}
             />
           </Veld>
+          <TitelVoorstel link={url} naam={naam} onNeem={setNaam} />
           <Veld label="Notitie">
             <textarea
               className={`${INVOER_STIJL} min-h-20 resize-y`}
@@ -213,6 +288,7 @@ function IdeeRegel({
         <Veld label="Naam">
           <input className={INVOER_STIJL} value={naam} onChange={(event) => setNaam(event.target.value)} />
         </Veld>
+        <TitelVoorstel link={url} naam={naam} onNeem={setNaam} />
         <Veld label="Notitie">
           <textarea
             className={`${INVOER_STIJL} min-h-20 resize-y`}
