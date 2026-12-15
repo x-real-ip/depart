@@ -383,6 +383,17 @@ export interface Voortgang {
 }
 
 /** Een gerecht voor op de camping: een naam en, via RecipeIngredient, ingrediënten. */
+/** Een vakantie-idee: een link naar een plek waar je misschien heen wilt, los van een reis. */
+export interface Idee {
+  id: string;
+  url: string;
+  naam: string | null;
+  notitie: string | null;
+  favoriet: boolean;
+  /** Wanneer het idee is toegevoegd (ISO-tijdstip). */
+  toegevoegd: string;
+}
+
 export interface Recipe {
   id: string;
   tripId: string;
@@ -643,6 +654,18 @@ export const api = {
     werkBij: (id: string, velden: { label?: string; telefoonnummer?: string }) =>
       verzoek("PATCH", `/api/contacts/${id}`, velden) as Promise<Contact>,
     verwijder: (id: string) => verzoek("DELETE", `/api/contacts/${id}`) as Promise<null>,
+  },
+
+  /** Vakantie-ideeën: een verlanglijst van links, los van een reis. */
+  ideeen: {
+    lijst: () => verzoek("GET", "/api/ideeen") as Promise<Idee[]>,
+    voegToe: (velden: { url: string; naam?: string | null; notitie?: string | null }) =>
+      verzoek("POST", "/api/ideeen", velden) as Promise<Idee>,
+    werkBij: (
+      id: string,
+      velden: { url?: string; naam?: string | null; notitie?: string | null; favoriet?: boolean },
+    ) => verzoek("PATCH", `/api/ideeen/${id}`, velden) as Promise<Idee>,
+    verwijder: (id: string) => verzoek("DELETE", `/api/ideeen/${id}`) as Promise<null>,
   },
 
   /** Gerechten voor op de camping: een naam en de ingrediënten die erin gaan. */

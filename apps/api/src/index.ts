@@ -8,6 +8,7 @@ import { adresRoutes } from "./routes/adressen.js";
 import { contactRoutes } from "./routes/contacts.js";
 import { destinationRoutes } from "./routes/destinations.js";
 import { documentRoutes } from "./routes/documents.js";
+import { ideeRoutes } from "./routes/ideeen.js";
 import { packItemRoutes } from "./routes/packItems.js";
 import { packListRoutes } from "./routes/packLists.js";
 import { reisinfoRoutes } from "./routes/reisinfo.js";
@@ -128,6 +129,7 @@ await app.register(
     await api.register(documentRoutes);
     await api.register(reisinfoRoutes);
     await api.register(adresRoutes);
+    await api.register(ideeRoutes);
   },
   { prefix: "/api" },
 );
