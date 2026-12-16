@@ -1,237 +1,242 @@
 # Depart
 
-Voorbereidings-app voor een kampeervakantie met de auto. Eén vraag, één antwoord:
-**ben ik klaar om te vertrekken?**
+**English** | [Nederlands](README.nl.md)
 
-Geen boekingssite en geen reisdagboek. Wel: documenten met een geldigheidsstatus,
-inpaklijsten die je afvinkt, de etappes van de rit en de noodnummers die je
-onderweg nodig hebt.
+Preparation app for a camping holiday by car. One question, one answer:
+**am I ready to leave?**
 
-## Wat er in zit
+Not a booking site and not a travel journal. What it does have: documents with a
+validity status, packing lists you tick off, the legs of the drive and the
+emergency numbers you need along the way.
 
-| Scherm         | Wat je er doet                                                                |
-| -------------- | ----------------------------------------------------------------------------- |
-| **Overzicht**  | Vertrekbord met split-flap aftelklok, de kampeerplek, het weer en de route     |
-| **Documenten** | Paspoorten en verzekeringen uploaden, geldigheid zien, bekijken en verwijderen |
-| **Inpaklijst** | Eigen lijsten met een eigen naam, onbeperkt items, voortgangsbalk en standaardlijst |
-| **Onderweg**   | Etappes en overnachtingen (versleepbaar), verplicht in de auto, noodnummers    |
+The app's interface is in Dutch; this README gives the Dutch names where they
+matter.
 
-Meerdere reizen kunnen naast elkaar bestaan; bovenin wissel je ertussen.
+## What's in it
 
-Los van de reizen staan de **vakantie-ideeën** (knop *Ideeën* bovenin, ook
-zonder reis bereikbaar): een verlanglijst van links naar plekken waar je
-misschien heen wilt — een camping, een vakantiehuis, een artikel — met een
-eigen naam, een notitie en een ster voor favorieten. Plak je een link, dan
-haalt de api de titel van die pagina op (og:title, anders `<title>`) en toont
-die onder het naamveld; met *Overnemen* wordt dat de naam. De api leest daarvoor
-alleen de kop van de pagina, volgt hoogstens vijf omleidingen en weigert interne
-adressen (localhost, 10.x, 192.168.x en dergelijke), zodat een link niet in het
-eigen netwerk kan rondkijken. Met `EXTERN_ENABLED=false` staat ook dit uit.
+| Screen                         | What you do there                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------- |
+| **Overzicht** (overview)       | Departure board with a split-flap countdown, the campsite, the weather and the route |
+| **Documenten** (documents)     | Upload passports and insurance papers, see their validity, view and delete them     |
+| **Inpaklijst** (packing list)  | Your own lists with your own names, unlimited items, a progress bar and a default list |
+| **Onderweg** (on the road)     | Legs and overnight stays (draggable), mandatory items in the car, emergency numbers |
 
-## Actuele reisinformatie
+Multiple trips can exist side by side; you switch between them at the top.
 
-Drie dingen komen van buiten, van diensten die geen sleutel nodig hebben:
+Separate from the trips are the **holiday ideas** (the *Ideeën* button at the
+top, also reachable without a trip): a wish list of links to places you might
+want to go — a campsite, a holiday home, an article — each with its own name, a
+note and a star for favourites. When you paste a link, the api fetches that
+page's title (og:title, otherwise `<title>`) and shows it below the name field;
+*Overnemen* (use this) makes it the name. To do this the api reads only the head
+of the page, follows at most five redirects and refuses internal addresses
+(localhost, 10.x, 192.168.x and the like), so a link cannot be used to look
+around your own network. `EXTERN_ENABLED=false` turns this off as well.
 
-- **Weer** — de dag- en nachttemperatuur, windkracht en regenkans voor elke dag
-  van het verblijf, zowel op de bestemming als thuis (Open-Meteo). Ligt de reis
-  verder weg dan zestien dagen, dan laat het scherm de komende week zien en zegt
-  het dat erbij.
-- **Route en kaart** — de rijafstand en rijtijd van thuis, via elke
-  overnachting onderweg, naar de eindbestemming (OSRM), met een kaart
-  (OpenStreetMap) waarop het vertrekpunt, elke overnachting en de bestemming
-  als gekleurde stippen staan, verbonden met de echte weg. Een tussenstop
-  zonder overnachting telt niet mee: die ligt op de route en zou de etappes
-  onnodig opdelen.
-- **Adres-autocomplete** — bij het thuisadres, de bestemming (bijvoorbeeld de
-  camping) en een overnachting kun je typen en uit suggesties kiezen (Photon,
-  gebouwd op OpenStreetMap). Kies je een suggestie, dan is het adres
-  **bevestigd**: er zijn coördinaten bekend, die de route en de kaart
-  nauwkeuriger maken dan het middelpunt van een stad. Typ je verder zonder te
-  kiezen, dan geldt het weer als onbevestigd, en zoekt de app bij de volgende
-  weer- of route-aanvraag de plaatsnaam zelf op — precies zoals wanneer je de
-  autocomplete niet gebruikt.
+## Live travel information
 
-Coördinaten worden bij de reis of de etappe bewaard, niet elke keer opnieuw
-opgezocht. Wijzig je een plaatsnaam of adres zonder een nieuwe suggestie te
-kiezen, dan vervallen de oude coördinaten en wordt er later opnieuw gezocht.
+Three things come from outside, from services that need no key:
 
-Een dienst die eruit ligt kan de app niet stukmaken: de endpoints geven altijd
-een antwoord, met daarin waarom er geen gegevens zijn — en dat is nadrukkelijk
-iets anders dan "deze plaatsnaam bestaat niet". Er gaat nooit meer naar buiten
-dan een plaatsnaam, adres of coördinaat — geen reisnamen, reizigers of
-documenten, en de zoekterm van de autocomplete wordt zelfs nergens gelogd
-(die kan een thuisadres zijn).
+- **Weather** — the day and night temperature, wind force and chance of rain for
+  every day of the stay, both at the destination and at home (Open-Meteo). If
+  the trip is more than sixteen days away, the screen shows the coming week
+  instead and says so.
+- **Route and map** — the driving distance and time from home, via every
+  overnight stay along the way, to the final destination (OSRM), with a map
+  (OpenStreetMap) showing the starting point, every overnight stay and the
+  destination as coloured dots, connected by the actual road. A stop without an
+  overnight stay is not counted: it lies on the route and would split up the
+  legs unnecessarily.
+- **Address autocomplete** — for the home address, the destination (the
+  campsite, for example) and an overnight stay you can type and pick from
+  suggestions (Photon, built on OpenStreetMap). If you pick a suggestion, the
+  address is **confirmed**: its coordinates are known, which makes the route and
+  the map more accurate than the centre of a city would. If you keep typing
+  without picking one, the address counts as unconfirmed again, and the app
+  looks up the place name itself on the next weather or route request — exactly
+  as it does when you don't use the autocomplete.
 
-## Opbouw
+Coordinates are stored with the trip or the leg, not looked up again every time.
+If you change a place name or address without picking a new suggestion, the old
+coordinates are dropped and looked up again later.
+
+A service that is down cannot break the app: the endpoints always return an
+answer, including the reason why there is no data — which is explicitly
+something different from "this place name does not exist". Nothing more than a
+place name, address or coordinate ever leaves the app — no trip names, travellers
+or documents, and the autocomplete search term is not even logged anywhere (it
+may be a home address).
+
+## Structure
 
 ```
-apps/api/     Fastify + TypeScript, Postgres, migraties met node-pg-migrate
+apps/api/     Fastify + TypeScript, Postgres, migrations with node-pg-migrate
 apps/web/     React + Vite + TypeScript + Tailwind
-ansible/      Hoe de opslag op TrueNAS wordt aangemaakt (hergebruikt de ansible-repo)
-deploy/       Hoe de deployment eruitziet (manifests staan in de gitops-repo)
+ansible/      How the storage on TrueNAS is created (reuses the ansible repo)
+deploy/       What the deployment looks like (manifests live in the gitops repo)
 ```
 
-De frontend praat uitsluitend via `apps/web/src/lib/api.ts` met de server; de
-rest van de app raakt `fetch` nooit aan. nginx (productie) of de Vite-proxy
-(lokaal) stuurt `/api` door naar de api, dus er staat nergens een hostnaam in de
-code.
+The frontend talks to the server only through `apps/web/src/lib/api.ts`; the
+rest of the app never touches `fetch`. nginx (production) or the Vite proxy
+(local) forwards `/api` to the api, so there is no hostname anywhere in the code.
 
-De kaart gebruikt [Leaflet](https://leafletjs.com/) met OpenStreetMap-tegels —
-geen sleutel nodig, maar wel een merkbare toevoeging aan de bundelgrootte
-(~125 kB gzipped, was ~75 kB). Dat is de prijs van een kaart zonder sleutel of
-eigen tegelserver.
+The map uses [Leaflet](https://leafletjs.com/) with OpenStreetMap tiles — no key
+needed, but a noticeable addition to the bundle size (~125 kB gzipped, was
+~75 kB). That is the price of a map without a key or your own tile server.
 
-## Lokaal draaien
+## Running locally
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-De app staat dan op <http://localhost:8080>. De migraties draaien als eigen stap
-voordat de api start, precies zoals in Kubernetes.
+The app is then available at <http://localhost:8080>. The migrations run as a
+separate step before the api starts, exactly as in Kubernetes.
 
-Alleen aan de frontend werken, met de api uit compose:
+To work on the frontend only, with the api from compose:
 
 ```bash
 cd apps/web && npm install && npm run dev
 ```
 
-## Omgevingsvariabelen
+## Environment variables
 
-De api leest alles uit de omgeving; niets is hardcoded.
+The api reads everything from the environment; nothing is hardcoded.
 
-| Variabele              | Verplicht | Waarvoor                                                        |
+| Variable               | Required  | Purpose                                                         |
 | ---------------------- | --------- | --------------------------------------------------------------- |
-| `DATABASE_URL`         | ja        | Verbinding met Postgres. Wordt nooit gelogd.                    |
-| `DOCUMENTS_PATH`       | ja        | Map op het gemounte volume waar de bestanden staan              |
-| `PORT`                 | nee       | Standaard 8080                                                  |
-| `API_TOKEN`            | nee       | Bearer-token op `/api/*`, ook naast OIDC (voor scripts). Leeg = uit. |
-| `OIDC_ISSUER`          | nee       | Zet inloggen via OIDC aan, bijv. `https://<authentik>/application/o/depart/` |
-| `OIDC_CLIENT_ID`       | met OIDC  | Client-id van de provider in Authentik                          |
-| `OIDC_CLIENT_SECRET`   | met OIDC  | Client-secret (confidential client)                             |
-| `PUBLIC_URL`           | met OIDC  | Adres van de app in de browser, bijv. `https://vakantie.lan.stamx.nl` |
-| `OIDC_ALLOWED_GROUPS`  | nee       | Komma-gescheiden groepen die erin mogen (claim `groups`). Leeg = iedereen die de provider toelaat |
-| `OIDC_SCOPES`          | nee       | Standaard `openid profile email`                                |
-| `SESSION_HOURS`        | nee       | Hoe lang een sessie geldig is (standaard 336 = 14 dagen)        |
-| `LOG_LEVEL`            | nee       | `debug`, `info` (standaard), `warn` of `error`                   |
-| `EXTERN_ENABLED`       | nee       | `false` schakelt weer en route uit; de app blijft werken        |
-| `GEOCODING_URL`        | nee       | Open-Meteo geocoding; overschrijf voor een eigen instantie      |
-| `WEATHER_URL`          | nee       | Open-Meteo forecast                                             |
-| `ROUTING_URL`          | nee       | OSRM; overschrijf voor een eigen router                         |
-| `ADDRESS_AUTOCOMPLETE_URL` | nee   | Photon; adres-autocomplete voor thuisadres, bestemming en overnachtingen |
-| `EXTERN_CACHE_MINUTES` | nee       | Hoe lang een antwoord in het geheugen blijft (standaard 30)      |
+| `DATABASE_URL`         | yes       | Connection to Postgres. Never logged.                           |
+| `DOCUMENTS_PATH`       | yes       | Directory on the mounted volume that holds the files            |
+| `PORT`                 | no        | Defaults to 8080                                                |
+| `API_TOKEN`            | no        | Bearer token on `/api/*`, also alongside OIDC (for scripts). Empty = off. |
+| `OIDC_ISSUER`          | no        | Enables login via OIDC, e.g. `https://<authentik>/application/o/depart/` |
+| `OIDC_CLIENT_ID`       | with OIDC | Client ID of the provider in Authentik                          |
+| `OIDC_CLIENT_SECRET`   | with OIDC | Client secret (confidential client)                             |
+| `PUBLIC_URL`           | with OIDC | Address of the app in the browser, e.g. `https://vakantie.lan.stamx.nl` |
+| `OIDC_ALLOWED_GROUPS`  | no        | Comma-separated groups that are allowed in (`groups` claim). Empty = everyone the provider lets through |
+| `OIDC_SCOPES`          | no        | Defaults to `openid profile email`                              |
+| `SESSION_HOURS`        | no        | How long a session is valid (defaults to 336 = 14 days)         |
+| `LOG_LEVEL`            | no        | `debug`, `info` (default), `warn` or `error`                    |
+| `EXTERN_ENABLED`       | no        | `false` turns off weather and route; the app keeps working      |
+| `GEOCODING_URL`        | no        | Open-Meteo geocoding; override to use your own instance         |
+| `WEATHER_URL`          | no        | Open-Meteo forecast                                             |
+| `ROUTING_URL`          | no        | OSRM; override to use your own router                           |
+| `ADDRESS_AUTOCOMPLETE_URL` | no    | Photon; address autocomplete for home address, destination and overnight stays |
+| `EXTERN_CACHE_MINUTES` | no        | How long a response stays in memory (defaults to 30)            |
 
-De frontend krijgt `API_TOKEN` en `APP_TITLE` bij het opstarten van de container
-in `env.js` gerenderd, dus dezelfde image werkt in elke omgeving.
+The frontend gets `API_TOKEN` and `APP_TITLE` rendered into `env.js` when the
+container starts, so the same image works in every environment.
 
-## Datamodel
+## Data model
 
-`trip` is de wortel; alles hangt eraan met een foreign key en
-`on delete cascade`. Verwijder je een reis, dan gaan de reizigers, documenten,
-inpaklijsten, etappes en noodnummers mee — en de api haalt daarna ook de map met
-bestanden van schijf.
+`trip` is the root; everything hangs off it with a foreign key and
+`on delete cascade`. If you delete a trip, its travellers, documents, packing
+lists, legs and emergency numbers go with it — and the api then also removes the
+directory with the files from disk.
 
-`traveler_id` op een document mag leeg zijn. Dat betekent: hoort bij het hele
-gezin of bij de auto, zoals de groene kaart of de gasfles.
+`traveler_id` on a document may be empty. That means it belongs to the whole
+family or to the car, such as the green card or the gas bottle.
 
-Een `stop` is een tussenstop van een paar uur, óf een overnachting onderweg
-(`overnachting = true`, met een adres en een aantal nachten). Alleen
-overnachtingen zijn punten in de route.
+A `stop` is either a break of a few hours or an overnight stay along the way
+(`overnachting = true`, with an address and a number of nights). Only overnight
+stays are points on the route.
 
-Een `pack_list` is een inpaklijst met een zelfgekozen naam — Uitrusting,
-Boodschappen, Fotografie, wat dan ook — en mag optioneel bij één reiziger
-horen (`traveler_id`, ook hier weer optioneel). Onbeperkt lijsten per reis,
-onbeperkt items per lijst. Verwijder je een reiziger, dan gaan de lijsten die
-bij hem horen mee, en daarmee ook hun items (een dubbele cascade: via
-`pack_list.traveler_id` en dan via `pack_item.pack_list_id`).
+A `pack_list` is a packing list with a name of your choice — Gear, Groceries,
+Photography, anything — and can optionally belong to one traveller
+(`traveler_id`, optional here too). Unlimited lists per trip, unlimited items per
+list. If you delete a traveller, the lists that belong to them go too, and with
+those their items (a double cascade: via `pack_list.traveler_id` and then via
+`pack_item.pack_list_id`).
 
-Naast `thuisplaats`/`bestemming` (stad, verplicht, voor het weer en de
-koptekst) is er `thuisadres`/`bestemming_adres` (optioneel, preciezer — voor de
-route en de kaart). Coördinaten (`thuis_lat`/`thuis_lon`,
-`bestemming_lat`/`bestemming_lon`, en `lat`/`lon` op `stop`) komen op twee
-manieren tot stand: **geverifieerd**, via een gekozen suggestie uit de
-adres-autocomplete, of **lazy**, doordat de api de stad zelf opzoekt zodra het
-weer of de route nodig is. Beide leveren dezelfde kolommen op; het verschil zit
-in de `*Geverifieerd`-vlag die de api teruggeeft, puur informatief voor de
-interface.
+Besides `thuisplaats`/`bestemming` (home town/destination: a city, required, for
+the weather and the header) there is `thuisadres`/`bestemming_adres` (home
+address/destination address: optional, more precise — for the route and the map).
+Coordinates (`thuis_lat`/`thuis_lon`, `bestemming_lat`/`bestemming_lon`, and
+`lat`/`lon` on `stop`) come about in two ways: **verified**, through a suggestion
+picked from the address autocomplete, or **lazily**, because the api looks up the
+city itself as soon as the weather or the route is needed. Both fill the same
+columns; the difference is in the `*Geverifieerd` (verified) flag the api
+returns, which is purely informative for the interface.
 
-`vakantie_idee` is de uitzondering op "alles hangt aan `trip`": een idee hoort
-bij geen enkele reis en blijft bestaan als je een reis verwijdert. Alleen
-`http`- en `https`-links worden bewaard (ook in de database afgedwongen), want
-de app zet ze als klikbare link op het scherm.
+`vakantie_idee` (holiday idea) is the exception to "everything hangs off `trip`":
+an idea belongs to no trip at all and stays when you delete a trip. Only `http`
+and `https` links are stored (also enforced in the database), because the app
+puts them on screen as clickable links.
 
-De **status van een document** staat niet in de database maar wordt berekend:
+The **status of a document** is not in the database but is calculated:
 
-- **ontbreekt** — er is geen bestand geüpload
-- **let op** — `geldig_tot` valt binnen zes maanden na de terugdatum
-- **geldig** — al het andere
+- **ontbreekt** (missing) — no file has been uploaded
+- **let op** (attention) — `geldig_tot` (valid until) falls within six months
+  after the return date
+- **geldig** (valid) — everything else
 
-## Documenten: waar staan ze en hoe zet je ze terug
+## Documents: where they are and how to restore them
 
-De bestanden staan **niet** in de database. In de database staat alleen het
-relatieve pad, de oorspronkelijke bestandsnaam, het mimetype en de grootte.
+The files are **not** in the database. The database holds only the relative path,
+the original file name, the MIME type and the size.
 
-Fysiek:
+Physically:
 
-| Waar            | Wat                                                            |
-| --------------- | -------------------------------------------------------------- |
-| TrueNAS         | zvol `ssd/containers/k8s/depart-documents`, via iSCSI           |
-| Kubernetes      | `pvc-iscsi-depart-documents`, alleen door `depart-api` gemount  |
-| In de container | `/data/documents/<tripId>/<documentId>.<ext>`, mode `0600`      |
+| Where            | What                                                           |
+| ---------------- | -------------------------------------------------------------- |
+| TrueNAS          | zvol `ssd/containers/k8s/depart-documents`, via iSCSI          |
+| Kubernetes       | `pvc-iscsi-depart-documents`, mounted only by `depart-api`     |
+| In the container | `/data/documents/<tripId>/<documentId>.<ext>`, mode `0600`     |
 
-Snapshots: dagelijks om 03:00, veertien dagen bewaren. Terugzetten staat stap
-voor stap in [`ansible/README.md`](ansible/README.md).
+Snapshots: daily at 03:00, kept for fourteen days. Restoring is described step by
+step in [`ansible/README.md`](ansible/README.md) (in Dutch).
 
-## Beveiliging
+## Security
 
-Er staan paspoortscans in deze app. Daarom:
+This app holds passport scans. That is why:
 
-- **Niet publiek.** `depart-web` hangt aan de `private` gateway op
-  `vakantie.lan.stamx.nl` en is alleen binnen het eigen netwerk bereikbaar.
-- **Inloggen via Authentik (OIDC).** Staat `OIDC_ISSUER` aan, dan moet je
-  ingelogd zijn voor alles onder `/api` (behalve `/api/auth/*`). De api doet de
-  Authorization Code-flow met PKCE zelf; de tokens van Authentik komen nooit in
-  de browser. De browser krijgt alleen een httpOnly-cookie (`SameSite=Lax`,
-  `Secure` bij https) met een willekeurige sleutel; in de tabel `sessie` staat
-  daarvan alleen de sha256. Wijzigende aanvragen met een andere `Origin` dan
-  `PUBLIC_URL` worden geweigerd. De optionele bearer-token (`API_TOKEN`) blijft
-  daarnaast werken voor scripts. Instellen: zie
-  [`deploy/README.md`](deploy/README.md#inloggen-via-authentik).
-- **Documenten gaan altijd via de api**, op `/api/documents/:id/bestand`. Er is
-  geen statisch bestand met een raadbare URL. De response krijgt
-  `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store` en
+- **Not public.** `depart-web` is attached to the `private` gateway at
+  `vakantie.lan.stamx.nl` and can only be reached from inside the local network.
+- **Login via Authentik (OIDC).** If `OIDC_ISSUER` is set, you must be logged in
+  for everything under `/api` (except `/api/auth/*`). The api handles the
+  Authorization Code flow with PKCE itself; Authentik's tokens never reach the
+  browser. The browser only gets an httpOnly cookie (`SameSite=Lax`, `Secure`
+  over https) with a random key, of which the `sessie` table stores only the
+  sha256. Modifying requests with an `Origin` other than `PUBLIC_URL` are
+  refused. The optional bearer token (`API_TOKEN`) keeps working alongside this
+  for scripts. For setup, see
+  [`deploy/README.md`](deploy/README.md#inloggen-via-authentik) (in Dutch).
+- **Documents always go through the api**, at `/api/documents/:id/bestand`. There
+  is no static file with a guessable URL. The response gets
+  `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store` and
   `Content-Security-Policy: default-src 'none'; sandbox`.
-- **Bestandstype wordt op de inhoud gecontroleerd**, niet op de extensie of de
-  meegestuurde content-type. Alleen pdf, jpeg, png en heic, maximaal 20 MB. Een
-  tekstbestand dat `paspoort.pdf` heet komt er niet door.
-- **De naam op schijf komt niet van de gebruiker.** Bestanden heten
-  `<documentId>.<ext>`; de naam die jij zag is alleen een label in de database.
-- **Er worden geen bestandsnamen, documentinhoud, adres-zoektermen of de
-  volledige `DATABASE_URL` gelogd.** De `Authorization`- en `Cookie`-headers
-  worden uit de logs geweerd, en van elke aanvraag alleen het pad — nooit de
-  querystring, want `/api/adressen?q=...` kan een thuisadres bevatten.
-- **Alleen de app kan bij de bestanden.** De api draait als uid/gid 3001 en het
-  volume krijgt via `fsGroup` dezelfde eigenaar.
+- **The file type is checked by content**, not by the extension or the
+  content type sent along. Only pdf, jpeg, png and heic, up to 20 MB. A text file
+  named `paspoort.pdf` does not get through.
+- **The name on disk does not come from the user.** Files are named
+  `<documentId>.<ext>`; the name you saw is only a label in the database.
+- **File names, document contents, address search terms and the full
+  `DATABASE_URL` are not logged.** The `Authorization` and `Cookie` headers are
+  kept out of the logs, and of each request only the path is logged — never the
+  query string, because `/api/adressen?q=...` may contain a home address.
+- **Only the app can access the files.** The api runs as uid/gid 3001 and the
+  volume gets the same owner through `fsGroup`.
 
-## Infrastructuur
+## Infrastructure
 
-- **Opslag op TrueNAS** — [`ansible/README.md`](ansible/README.md)
-- **Deployment in Kubernetes** — [`deploy/README.md`](deploy/README.md)
+- **Storage on TrueNAS** — [`ansible/README.md`](ansible/README.md) (in Dutch)
+- **Deployment in Kubernetes** — [`deploy/README.md`](deploy/README.md) (in Dutch)
 
 ## CI/CD
 
-| Workflow               | Wanneer                   | Wat                                                                                                 |
-| ---------------------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
-| `build.yaml`           | elke push, PR's naar main | typecheck + build, migraties tegen een echte Postgres met `/healthz`-controle, dan images naar GHCR |
-| `yamllint.yaml`        | elke push, PR's naar main | hergebruikt de yamllint-workflow uit `x-real-ip/github-actions`                                     |
-| `labeler.yaml`         | bij een PR                | labels op basis van gewijzigde bestanden                                                            |
-| `release-drafter.yaml` | push naar main            | houdt de release-notes bij                                                                          |
+| Workflow               | When                     | What                                                                                                 |
+| ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `build.yaml`           | every push, PRs to main  | typecheck + build, migrations against a real Postgres with a `/healthz` check, then images to GHCR   |
+| `yamllint.yaml`        | every push, PRs to main  | reuses the yamllint workflow from `x-real-ip/github-actions`                                         |
+| `labeler.yaml`         | on a PR                  | labels based on changed files                                                                        |
+| `release-drafter.yaml` | push to main             | keeps the release notes up to date                                                                   |
 
-De images heten `ghcr.io/x-real-ip/depart-web` en `ghcr.io/x-real-ip/depart-api`.
-`main` levert `latest`, elke commit ook een `sha-`-tag om op vast te pinnen.
+The images are called `ghcr.io/x-real-ip/depart-web` and
+`ghcr.io/x-real-ip/depart-api`. `main` produces `latest`, and every commit also
+gets a `sha-` tag to pin to.
 
-## Nog niet gebouwd
+## Not built yet
 
-- Landreisadvies van Buitenlandse Zaken
-- Offline gebruik onderweg als PWA
+- Travel advice per country from the Dutch Ministry of Foreign Affairs
+- Offline use on the road as a PWA
